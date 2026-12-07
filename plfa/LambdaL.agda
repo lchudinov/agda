@@ -419,3 +419,64 @@ _ =
   —→⟨ ξ-suc β-zero ⟩
     `suc (`suc `zero)
   ∎
+  
+-- Syntax of types
+
+infixr 7 _⇒_ 
+
+data Type : Set where
+  _⇒_ : Type → Type → Type
+  `ℕ : Type
+  
+-- Precedence
+
+-- Quiz
+-- What is the type of the following term?
+
+-- ƛ "s" ⇒ ` "s" · (` "s" · `zero)
+-- 
+-- `ℕ
+-- Give more than one answer if appropriate.
+
+-- What is the type of the following term?
+
+-- (ƛ "s" ⇒ ` "s" · (` "s" · `zero)) · sucᶜ
+
+-- `ℕ
+
+-- Typing
+
+-- Contexts
+
+infixl 5 _,_∶_ -- \∶
+
+data Context : Set where
+  ∅    : Context -- \0
+  _,_∶_ : Context → Id → Type → Context
+    
+
+-- Γ  U+0393  GREEK CAPITAL LETTER GAMMA (\GG or \Gamma)
+-- ≠  U+2260  NOT EQUAL TO (\=n or \ne)
+-- ∋  U+220B  CONTAINS AS MEMBER (\ni)
+-- ∅  U+2205  EMPTY SET (\0)
+-- ⊢  U+22A2  RIGHT TACK (\vdash or \|-)
+-- ⦂  U+2982  Z NOTATION TYPE COLON (\:)
+
+-- Exercise Context-≃ (practice)
+-- Show that Context is isomorphic to List (Id × Type). For instance, the isomorphism relates the context
+
+-- ∅ , "s" ⦂ `ℕ ⇒ `ℕ , "z" ⦂ `ℕ
+-- to the list
+
+-- [ ⟨ "z" , `ℕ ⟩ , ⟨ "s" , `ℕ ⇒ `ℕ ⟩ ]
+
+Context-≃ : 
+  
+Context-≃ :  ∀ (context : Context) → (id : Id) → (type : Type) → id,type∶context ≃ List (Id × Type)
+Context-≃ =
+  record
+    { to      = λ{ ⟨ x , tt ⟩ → x }
+    ; from    = λ{ x → ⟨ x , tt ⟩ }
+    ; from∘to = λ{ ⟨ x , tt ⟩ → refl }
+    ; to∘from = λ{ x → refl }
+    }
