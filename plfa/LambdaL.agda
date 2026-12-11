@@ -13,6 +13,8 @@ open import Data.Unit.Base using (tt)
 open import Relation.Nullary.Negation using (¬_; contradiction)
 open import Relation.Nullary.Decidable using (Dec; yes; no; False; toWitnessFalse; ¬?)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl)
+open import Data.Product using (_×_; _,_)
+open import IsomorphismL using (_≃_)
 
 -- Syntax of terms
 
@@ -470,13 +472,27 @@ data Context : Set where
 
 -- [ ⟨ "z" , `ℕ ⟩ , ⟨ "s" , `ℕ ⇒ `ℕ ⟩ ]
 
-Context-≃ : 
-  
-Context-≃ :  ∀ (context : Context) → (id : Id) → (type : Type) → id,type∶context ≃ List (Id × Type)
+fromContext : Context → List (Id × Type)
+fromContext ∅ = []
+fromContext (Γ , x ∶ T) = ( x , T ) ∷ (fromContext Γ)
+
+toContext : List (Id × Type) → Context
+toContext [] = ∅
+toContext ( (x , T) ∷ xs) = toContext xs , x ∶ T
+
+toContext∘fromContext : ∀ (Γ : Context) → toContext (fromContext Γ) ≡ Γ
+toContext∘fromContext ∅ = refl
+toContext∘fromContext (Γ , x ∶ T) rewrite toContext∘fromContext Γ = refl
+
+fromContext∘toContext : ∀ (xs : List (Id × Type)) → fromContext ( toContext xs) ≡ xs
+fromContext∘toContext [] = refl
+fromContext∘toContext (x ∷ xs) rewrite fromContext∘toContext xs = refl
+
+Context-≃ :  Context ≃ List (Id × Type)
 Context-≃ =
   record
-    { to      = λ{ ⟨ x , tt ⟩ → x }
-    ; from    = λ{ x → ⟨ x , tt ⟩ }
-    ; from∘to = λ{ ⟨ x , tt ⟩ → refl }
-    ; to∘from = λ{ x → refl }
+    { to      = fromContext
+    ; from    = toContext
+    ; from∘to = toContext∘fromContext
+    ; to∘from = fromContext∘toContext
     }
